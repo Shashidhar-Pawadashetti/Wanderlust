@@ -9,11 +9,8 @@ const listingSchema = new Schema({
     },
     description: String,
     image: {
-        type: String,
-        default: "https://www.shutterstock.com/image-photo/maldives-island-beach-tropical-landscape-600nw-2547983501.jpg",
-        set: v => v === ""
-            ? "https://www.shutterstock.com/image-photo/maldives-island-beach-tropical-landscape-600nw-2547983501.jpg" 
-            : v
+        url: String,
+        filename: String,
     },
     price: Number,
     location: {

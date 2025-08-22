@@ -27,7 +27,7 @@ app.engine("ejs",ejsMate);
 const sessionOptions = {
     secret: "mysupersecretcode",
     resave: false,
-    saveUninitializied: true,
+    saveUninitialized: true,
     cookie:{
         expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
         maxAge: 7 * 24 * 60 * 60 * 1000,
@@ -67,14 +67,6 @@ app.get("/",(req,res)=>{
     res.send("Hi I am root");
 })
 
-// app.get("/demouser", async (req,res) => {
-//     let fakeUser = new User({
-//         email:"student@gmail.com",
-//         username: "student"
-//     });
-//     let registeredUser = await User.register(fakeUser,"fake@123");
-//     res.send(registeredUser);
-// })
 
 app.use("/listings",listingsRouter);
 app.use("/listings/:id/reviews",reviewRouter);
@@ -83,11 +75,9 @@ app.use("/",userRouter);
 
 app.use((err, req, res, next) => {
     let { statusCode = 500, message = "Something went wrong" } = err;
-    res.render("error.ejs",{message});
+    res.render("error.ejs",{statusCode,message});
     // res.status(statusCode).send(message);
 });
-
-
 
 
 app.listen(8080,()=>{
