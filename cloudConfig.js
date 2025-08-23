@@ -10,9 +10,12 @@ cloudinary.config({
 const storage = new CloudinaryStorage({
     cloudinary: cloudinary,
     params: {
-        folder: 'wanderlust_DEV',
-        allowedFormats: ["png","jpg","jpeg"],
+        folder: "wanderlust_DEV",
+        allowedFormats: ["png", "jpg", "jpeg"],
     },
 });
 
-module.exports = {cloudinary,storage};
+module.exports = {
+    cloudinary,
+    storage,
+};

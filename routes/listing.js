@@ -20,9 +20,11 @@ router.route("/")
 // New Route  Create-Operation
 router.get("/new",isLoggedIn,listingController.renderNewForm);
 
-router.route("/:id").get(wrapAsync(listingController.showListing))
-.put(isLoggedIn,isOwner,isOwner,validateListing,wrapAsync(listingController.updateListing))
-.delete(isLoggedIn,isOwner,wrapAsync(listingController.destroyListing));
+router
+    .route("/:id")
+    .get(wrapAsync(listingController.showListing))
+    .put(isLoggedIn,isOwner,upload.single("listing[image]"),validateListing,wrapAsync(listingController.updateListing))
+    .delete(isLoggedIn,isOwner,wrapAsync(listingController.destroyListing));
 
 // Edit Route  Update-Operation
 router.get("/:id/edit",isLoggedIn,isOwner,wrapAsync(listingController.renderEditForm));

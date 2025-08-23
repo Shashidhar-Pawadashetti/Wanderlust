@@ -1,3 +1,7 @@
+if(process.env.NODE_ENV != "production") {
+    require('dotenv').config();
+}
+
 const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
@@ -6,6 +10,7 @@ const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate"); //To create layouts/templates
 const ExpressError = require("./utils/ExpressError.js");
 const session = require("express-session");
+const MongoStore = require("connect-mongo");
 const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStratergy = require("passport-local");
@@ -15,7 +20,7 @@ const listingsRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 
-const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+const dbUrl = process.env.ATLASDB_URL;
 
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"views"));
@@ -24,8 +29,21 @@ app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname,"/public")));
 app.engine("ejs",ejsMate);
 
+const store = MongoStore.create({
+    mongoUrl : dbUrl,
+    crypto: {
+        secret: process.env.SECRET,
+    },
+    touchAfter: 24 * 3600,
+})
+
+store.on("error",()=>{
+    console.log("Error in mongo session store",err);
+})
+
 const sessionOptions = {
-    secret: "mysupersecretcode",
+    store,
+    secret: process.env.SECRET,
     resave: false,
     saveUninitialized: true,
     cookie:{
@@ -53,7 +71,7 @@ app.use((req,res,next)=>{
 })
 
 async function main() {
-    await mongoose.connect(MONGO_URL);
+    await mongoose.connect(dbUrl);
 }
 main()
 .then(()=>{
@@ -63,10 +81,6 @@ main()
     console.log(err);
 })
 
-app.get("/",(req,res)=>{
-    res.send("Hi I am root");
-})
-
 
 app.use("/listings",listingsRouter);
 app.use("/listings/:id/reviews",reviewRouter);
@@ -74,6 +88,7 @@ app.use("/",userRouter);
 
 
 app.use((err, req, res, next) => {
+    console.log("Error occurred:", err);
     let { statusCode = 500, message = "Something went wrong" } = err;
     res.render("error.ejs",{statusCode,message});
     // res.status(statusCode).send(message);
