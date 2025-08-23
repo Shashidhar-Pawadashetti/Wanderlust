@@ -15,6 +15,7 @@ const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStratergy = require("passport-local");
 const User = require("./models/user.js");
+const port = 8080;
 
 const listingsRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
@@ -95,6 +96,6 @@ app.use((err, req, res, next) => {
 });
 
 
-app.listen(8080,()=>{
-    console.log("Server is listening");
-})
+app.listen(port,()=>{
+    console.log(`Server is listening to port : ${port}`);
+});
