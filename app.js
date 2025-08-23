@@ -15,7 +15,7 @@ const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStratergy = require("passport-local");
 const User = require("./models/user.js");
-const port = 8080;
+const port = process.env.PORT || 8080;
 
 const listingsRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
