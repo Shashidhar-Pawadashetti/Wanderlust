@@ -1,33 +1,54 @@
 const express = require("express");
 const router = express.Router();
-const Listing = require("../models/listing.js");
+const multer = require("multer");
 const wrapAsync = require("../utils/wrapAsync.js");
 const ExpressError = require("../utils/ExpressError.js");
-const {listingSchema , reviewSchema} = require("../schema.js");
-const {isLoggedIn, isOwner, validateListing} = require("../middleware.js");
+const { isLoggedIn, isOwner, validateListing } = require("../middleware.js");
 
-const multer = require("multer");
-const { storage } = require("../cloudConfig.js");
-const upload = multer({ storage });
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 5 * 1024 * 1024
+    },
+    fileFilter: (req, file, callback) => {
+        const allowedTypes = ["image/jpeg", "image/png"];
+
+        if (!allowedTypes.includes(file.mimetype)) {
+            return callback(new ExpressError(400, "Only JPEG and PNG images are supported."));
+        }
+
+        callback(null, true);
+    }
+});
 
 const listingController = require("../controllers/listings.js");
 
 router.route("/")
-.get(wrapAsync(listingController.index))
-.post(isLoggedIn,validateListing,upload.single("listing[image]"),wrapAsync(listingController.createListing));
+    .get(wrapAsync(listingController.index))
+    .post(
+        isLoggedIn,
+        upload.single("listing[image]"),
+        validateListing,
+        wrapAsync(listingController.createListing)
+    );
 
+router.get("/new", isLoggedIn, listingController.renderNewForm);
 
-// New Route  Create-Operation
-router.get("/new",isLoggedIn,listingController.renderNewForm);
-
-router
-    .route("/:id")
+router.route("/:id")
     .get(wrapAsync(listingController.showListing))
-    .put(isLoggedIn,isOwner,upload.single("listing[image]"),validateListing,wrapAsync(listingController.updateListing))
-    .delete(isLoggedIn,isOwner,wrapAsync(listingController.destroyListing));
+    .put(
+        isLoggedIn,
+        isOwner,
+        upload.single("listing[image]"),
+        validateListing,
+        wrapAsync(listingController.updateListing)
+    )
+    .delete(
+        isLoggedIn,
+        isOwner,
+        wrapAsync(listingController.destroyListing)
+    );
 
-// Edit Route  Update-Operation
-router.get("/:id/edit",isLoggedIn,isOwner,wrapAsync(listingController.renderEditForm));
-
+router.get("/:id/edit", isLoggedIn, isOwner, wrapAsync(listingController.renderEditForm));
 
 module.exports = router;

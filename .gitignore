@@ -1,2 +1,12 @@
+# Local environment and secrets
 .env
+.env.*
+!.env.example
+
+# Installed dependencies and generated uploads
 node_modules/
+public/uploads/
+
+# Operating system files
+.DS_Store
+Thumbs.db
